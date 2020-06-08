@@ -12,3 +12,7 @@
 | adamr2_gazebo      | Gazeboシミュレーションのためのlaunchファイルを含むパッケージ  |
 | adamr2_navigation  | 自律移動のためのlaunchファイルを含むパッケージ                |
 | adamr2_slam        | 地図作成のためのlaunchファイルを含むパッケージ                |
+
+各パッケージの関係は図のようになっている．
+
+TODO: 関係図の作成
