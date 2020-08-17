@@ -254,7 +254,59 @@ local_costmap:
 使用するセンサの仕様に合わせて設定してください．
 
 **obstacle_layer/observation_sources**  
+obstacle_layerでは，LaserScan，PointCloud，PointCloud2の3つの型のデータを受け取ることができます．
+このパラメータでは，受けるデータの名前を空白区切りのリストで書き込みます．
+データには名前を付けることができ，名前毎にデータの仕様等を設定することができます．
+上の例では，ロボットに搭載した1つのLiDARからのデータを使用する設定を行っています．データには`laser_scan`という名前を付けています．
 
 **obstacle_layer/\*/topic**  
+受け取るセンサデータのトピック名を指定します．
+アスタリスクには，observation_sourcesで付けた名前が入ります．
 
 **obstacle_layer/\*/sensor_frame**  
+受け取るセンサデータのリンク名を指定します．
+
+**obstacle_layer/\*/observation_persistence**  
+受け取ったセンサデータの値を秒単位で保持する時間を指定します．
+0.0を設定すると，最新の読み取り値のみを保持します．
+
+**obstacle_layer/\*/expected_update_rate**  
+センサからの読み取り値を秒単位で期待する頻度を指定します．
+0.0を設定すると，データを読み取る間隔は無限になります．
+
+このパラメータは，センサが故障した等でデータが正常な周期で送られてこなくなった際に，Navigation Stackがロボットに指定を出さないようにするためのフェイルセーフとして使用されます．
+この値は，センサが実際にデータを配信するレートよりも寛容な値に設定する必要があります．
+例えば，0.05秒おきにデータを配信するセンサがあった際は，このパラメータの値を0.1秒に設定することで，バッファを十分に確保し，システムのレイテンシをある程度考慮することができます．
+
+**obstacle_layer/\*/data_type**  
+受け取るセンサデータの型を指定します．LaserScan，PointCloud，PointCloud2の3種類を指定することができます．
+
+**obstacle_layer/\*/clearing**  
+センサデータを地図のクリアに使用するか否かを指定します．
+trueにすると，センサデータをもとに地図のfree領域を更新するようになります．
+
+**obstacle_layer/\*/marking**  
+センサデータを地図のマーキングに使用するか否かを指定します．
+trueにすると，センサデータをもとに地図の障害物領域を更新するようになります．
+
+**obstacle_layer/\*/obstacle_range**  
+センサデータを使用して，コストマップに障害物を挿入する最大範囲をメートル単位で指定します．
+
+**obstacle_layer/\*/raytrace_range**  
+センサデータを使用して，地図から障害物をレイトレーシングする最大範囲をメートル単位で指定します．
+
+**obstacle_layer/\*/inf_is_valid**  
+LaserScan型メッセージにinf値を設定できるように許可します．
+inf値はレーザーの最大範囲に変換されます．
+
+**inflation_layer/inflation_radius**  
+**inflation_layer/cost_scaling_factor**  
+local_costmapでの膨張範囲は，global_costmapでのそれよりも**小さく**する必要があります．
+
+local_costmapでの膨張範囲の方が大きいと，グローバルパスで走行した際にロボットが障害物にぶつかる判定になってしまいます．
+
+## パラメータのチューニング
+
+実機のロボットを上手くナビゲーションするには，パラメータを適切にチューニングする必要があります．
+
+Navigation Stack全体のパラメータのチューニング方法は，[ROS Navigation Tuning Guide](http://kaiyuzheng.me/documents/navguide.pdf)で説明されています．
