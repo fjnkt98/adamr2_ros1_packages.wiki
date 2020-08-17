@@ -1,33 +1,33 @@
 # costmap_2dのパラメータ解説
 
-ROS Navigation Stackのパッケージの1つである`costmap_2d`のパラメータについて解説する記事です．
+ROS Navigation Stackのパッケージの1つである[costmap_2d](http://wiki.ros.org/costmap_2d)のパラメータについて解説する記事です．
 
 ## costmap_2dの概要
 
-`costmap_2d`パッケージとは何かを[PX4 SITL Tutorial/Turtlebotを使ってマップを作る](https://uenota.github.io/dronedoc/slam/turtle_mapping.html#:~:text=costmap_2d%E3%83%91%E3%83%83%E3%82%B1%E3%83%BC%E3%82%B8%E3%81%AF%E3%80%81%E3%83%AD%E3%83%9C%E3%83%83%E3%83%88%E3%81%AE,%E3%83%9E%E3%83%83%E3%83%97%E3%81%8C%E7%94%9F%E6%88%90%E3%81%95%E3%82%8C%E3%81%BE%E3%81%99%E3%80%82)から引用します．
+costmap_2dパッケージの概要説明を[PX4 SITL Tutorial/Turtlebotを使ってマップを作る](https://uenota.github.io/dronedoc/slam/turtle_mapping.html#:~:text=costmap_2d%E3%83%91%E3%83%83%E3%82%B1%E3%83%BC%E3%82%B8%E3%81%AF%E3%80%81%E3%83%AD%E3%83%9C%E3%83%83%E3%83%88%E3%81%AE,%E3%83%9E%E3%83%83%E3%83%97%E3%81%8C%E7%94%9F%E6%88%90%E3%81%95%E3%82%8C%E3%81%BE%E3%81%99%E3%80%82)から引用します．
 
 > costmap_2dパッケージは、ロボットのナビゲーションに用いられる占有格子地図を生成するノードを提供するパッケージです。 占有格子地図はセンサ情報をもとに計算された障害物の存在確率を示す地図で、さらにロボットの形状や障害物の情報を考慮することでコストマップが生成されます。
 
-`costmap_2d`パッケージによって提供されるコストマップは，Navigation Stackの親玉である`move_base`パッケージから利用されます．
+costmap_2dパッケージによって提供されるコストマップは，Navigation Stackの親玉である[move_base](http://wiki.ros.org/move_base)パッケージから利用されます．
 
 コストマップはNavigation Stackの3つの主要機能(自己位置推定，経路計画，コストマップ)のうちの1つです．  
-`costmap_2d`の設定をしっかり行わないと，うまくナビゲーションをすることができません．
+costmap_2dの設定をしっかり行わないと，うまくナビゲーションをすることができません．
 
 ## コストマップの設定仕様
 
-Navigation Stackの親玉である`move_base`は，広域的コストマップ(`global_costmap`)と局所的コストマップ(`local_costmap`)の2つを用いてナビゲーションを行います．
+Navigation Stackの親玉であるmove_baseは，広域的コストマップ(global_costmap)と局所的コストマップ(local_costmap)の2つを用いてナビゲーションを行います．
 
-それぞれのコストマップに関するパラメータは，は`move_base`の中で
+それぞれのコストマップに関するパラメータは，move_baseの中で
 
 - 広域的コストマップ：`move_base/global_costmap/*`
 - 局所的コストマップ：`move_base/local_costmap/*`
 
-という名前空間のもとでrosparamとして管理されています．両者は異なるものとして管理されていますが，元となるクラスは同一のものです．
+という名前空間のもとでrosparamとして管理されています．両者は異なるものとして管理されていますが，元となるクラスは同一のものが使われます．
 
-`costmap_2d`のパラメータ設定の仕様はROS Hydroから大きく変わっており，Hydro以降はコストマップをレイヤーで管理するようになっています．
+costmap_2dのパラメータ設定の仕様はROS Hydroから大きく変わっており，Hydro以降はコストマップをレイヤーで管理するようになっています．
 それぞれのレイヤーはプラグインの形で追加するようになっています．
 
-プラグインの種類は[ROS Wiki/costmap_2d](http://wiki.ros.org/costmap_2d)に書かれているように，主に以下の4つがあります．
+プラグインの種類は[ROS Wikiのcostmap_2dのページ](http://wiki.ros.org/costmap_2d)に書かれているように，主に以下の4つがあります．
 
 - **Static Map Layer**  
   SLAMによって生成した静的な地図を取り込むレイヤーです．
@@ -44,16 +44,16 @@ Navigation Stackの親玉である`move_base`は，広域的コストマップ(`
 
 設定方法は[ROS講座115 costmapの設定を書く](https://qiita.com/srs/items/fba2c83b96d17b2680e6)に詳しく記述されています．本記事でもこのページを参考にしています．
 
-## 広域的コストマップ(`global_costmap`)の設定
+## 広域的コストマップ(global_costmap)の設定
 
-この節では`global_costmap`の設定について解説します．
+この節ではglobal_costmapの設定について解説します．
 
-`global_costmap`は広域的な障害物の情報を記録するコストマップで，多くの場合SLAMによって得られた事前地図の情報を元に構築します．
+global_costmapは広域的な障害物の情報を記録するコストマップで，多くの場合SLAMによって得られた事前地図の情報を元に構築します．
 
-`global_costmap`では以下の2つのレイヤーを使用します．
+global_costmapでは以下の2つのレイヤーを使用します．
 
-- `static_layer`
-- `inflation_layer`
+- **static_layer**
+- **inflation_layer**
 
 ### 設定ファイル(YAML)の例
 
@@ -99,7 +99,7 @@ global_costmap:
 ### 各項目についての解説
 
 **global_costmap**(namespace)  
-`move_base`では`move_base/global_costmap/*`という名前空間でパラメータの管理を行っているため，パラメータファイルのトップには`global_costmap`という名前で記述していきます．
+move_baseでは`move_base/global_costmap/*`という名前空間でパラメータの管理を行っているため，パラメータファイルのトップにはglobal_costmapという名前で記述していきます．
 
 **plugins**  
 使用するプラグインをリストアップします．
@@ -131,19 +131,19 @@ tfの遅延時間の最大許容量を秒単位で指定します．このパラ
 **rolling_window**  
 ロボットの周辺の一部だけのコストマップを使用するオプションです．詳しい説明は[What is "Rolling Window" used for?](https://answers.ros.org/question/223880/what-is-rolling-window-used-for/)でされています．
 
-主に局所的コストマップで使用されるオプションなので，`global_costmap`ではfalseでよいでしょう．
+主に局所的コストマップで使用されるオプションなので，global_costmapではfalseでよいでしょう．
 
 **always_send_full_costmap**  
 このパラメータをtrueにすると，コストマップの更新があった際，更新分を含めたコストマップ全体(`*/costmap`トピック)が更新されるようになります．
 falseにすると，更新された部分だけが`*/costmap_update`トピックで配信されるようになります．
 
 **static_layer/unknown_cost_value**  
-`map_server`から渡された地図を読み込んだ際に，このパラメータで指定した値を持つセルをunknown領域と見なします
+map_serverから渡された地図を読み込んだ際に，このパラメータで指定した値を持つセルをunknown領域と見なします
 `static_layer/track_unknown_space`がfalseの場合，このパラメータで指定した値を持つセルは占有されていると見なされます．
 値が-1に設定された場合，このパラメータは使用されません．0に設定された際も同様に使用されません．
 
 **static_layer/lethal_cost_threshold**  
-`map_server`から渡された地図を読み込んだ際に，リーサルコストとして見なす値を指定します．
+map_serverから渡された地図を読み込んだ際に，リーサルコストとして見なす値を指定します．
 リーサルコストについての詳しい解説は，[ROS Wiki/Inflation Costmap Plugin](http://wiki.ros.org/costmap_2d/hydro/inflation)などに記載されています．
 
 **static_layer/map_topic**  
@@ -178,18 +178,16 @@ falseに設定したときは，中間値のフルスペクトルが可能にな
 コストマップを膨張させる際の計算に使用されるスケーリング係数です．
 このパラメータを大きくすると，コストの膨張の減衰カーブが急になります．
 
-## 局所的コストマップ(`local_costmap`)の設定
+この節ではlocal_costmapの設定について解説します．
 
-この節では`local_costmap`の設定について解説します．
+local_costmapはロボット周辺の障害物の情報を記録するコストマップで，既存の地図に無い障害物(例えば人など)を距離センサなどで検知した際に，その情報がここに記録されます．
 
-`local_costmap`はロボット周辺の障害物の情報を記録するコストマップで，既存の地図に無い障害物(例えば人など)を距離センサなどで検知した際に，その情報がここに記録されます．
+local_costmapでは以下の2つのレイヤーを使用します．
 
-`local_costmap`では以下の2つのレイヤーを使用します．
+- **obstacle_layer**
+- **inflation_layer**
 
-- `obstacle_layer`
-- `inflation_layer`
-
-ロボットが超音波センサなどを搭載している場合には，`range_sensor_layer`を使用することもあります．
+ロボットが超音波センサなどを搭載している場合には，range_sensor_layerを使用することもあります．
 
 ### 設定ファイル(YAML)の例
 
@@ -241,16 +239,16 @@ local_costmap:
 
 ### 各項目についての解説
 
-いくつかのパラメータは`global_costmap`と同じですので，それについての説明は割愛します．
+いくつかのパラメータはglobal_costmapと同じなので，それについての説明は割愛します．
 
 **global_frame**  
-`local_costmap`ではオドメトリのtfフレームを指定します．
+local_costmapではオドメトリのtfフレームを指定します．
 
 **rolling_window**  
-`local_costmap`ではこのパラメータをtrueに設定します．
+local_costmapではこのパラメータをtrueに設定します．
 
-**width**, **height**, **resolution**  
-これらのパラメータは，**rolling_window**で使用するウィンドウの幅，高さ，解像度を指定します．
+**width, height, resolution**  
+これらのパラメータは，`rolling_window`で使用するウィンドウの幅，高さ，解像度を指定します．
 使用するセンサの仕様に合わせて設定してください．
 
 **obstacle_layer/observation_sources**  
