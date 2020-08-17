@@ -138,13 +138,19 @@ tfの遅延時間の最大許容量を秒単位で指定します．このパラ
 falseにすると，更新された部分だけが`*/costmap_update`トピックで配信されるようになります．
 
 **static_layer/unknown_cost_value**  
+`map_server`から渡された地図を読み込んだ際に，このパラメータで指定した値を持つセルをunknown領域と見なします
+`static_layer/track_unknown_space`がfalseの場合，このパラメータで指定した値を持つセルは占有されていると見なされます．
+値が-1に設定された場合，このパラメータは使用されません．0に設定された際も同様に使用されません．
 
 **static_layer/lethal_cost_threshold**  
+`map_server`から渡された地図を読み込んだ際に，リーサルコストとして見なす値を指定します．
+リーサルコストについての詳しい解説は，[ROS Wiki/Inflation Costmap Plugin](http://wiki.ros.org/costmap_2d/hydro/inflation)などに記載されています．
 
 **static_layer/map_topic**  
 入力として使用する地図のトピック名です．
 
 **static_layer/first_map_only**  
+trueに設定すると，`map`トピックの最初のメッセージのみを読み取り，後のメッセージはすべて無視するようになります．
 
 **static_layer/subscribe_to_updates**  
 `map`トピックだけでなく，`map_update`トピックを購読するかを指定します．trueにしておくと良いでしょう．
@@ -157,9 +163,98 @@ falseにするとfree領域として扱います．
 広域的プランナはunknown領域を通るパスを生成しないので，unkown領域を通るパスを生成したい場合はこのパラメータをfalseに設定します．
 
 **static_layer/use_maximum**  
+static_layerが最下層でない場合にのみこのパラメータが取り扱われます．
+このパラメータがtrueのとき，最大値のみがマスターコストマップに書き込まれるようになります．
 
 **static_layer/trinary_costmap**  
+このパラメータがtrueのとき，すべての`map`メッセージの値を，`NO_INFORMATION`/`FREE_SPACE`/`LETHAL_OBSTACLE`の3つの値に変換します．
+falseに設定したときは，中間値のフルスペクトルが可能になります．
 
 **inflation_layer/inflation_radius**  
+コストマップを膨張させる距離です．
+この値を大きくすることで，ロボットが障害物に接触または近接する可能性を減らすことができますが，大きくしすぎるとロボットが通れる道が塞がり，適切なナビゲーションができなくなる場合があります．
 
 **inflation_layer/cost_scaling_factor**  
+コストマップを膨張させる際の計算に使用されるスケーリング係数です．
+このパラメータを大きくすると，コストの膨張の減衰カーブが急になります．
+
+## 局所的コストマップ(`local_costmap`)の設定
+
+この節では`local_costmap`の設定について解説します．
+
+`local_costmap`はロボット周辺の障害物の情報を記録するコストマップで，既存の地図に無い障害物(例えば人など)を距離センサなどで検知した際に，その情報がここに記録されます．
+
+`local_costmap`では以下の2つのレイヤーを使用します．
+
+- `obstacle_layer`
+- `inflation_layer`
+
+ロボットが超音波センサなどを搭載している場合には，`range_sensor_layer`を使用することもあります．
+
+### 設定ファイル(YAML)の例
+
+設定ファイルの例を以下に示します．
+
+```yaml
+local_costmap:
+  # Plugins
+  plugins:
+    - {name: obstacle_layer, type: "costmap_2d::ObstacleLayer"}
+    - {name: inflation_layer, type: "costmap_2d::InflationLayer"}
+
+  # Coordinate frame and tf parameters
+  global_frame: odom
+  robot_base_frame: base_footprint
+  transform_tolerance: 0.2
+  footprint: [[0.225, 0.3], [0.225, -0.3], [-0.225, -0.3], [-0.225, 0.3]]
+
+  #  Rate parameters
+  update_frequency: 10.0
+  publish_frequency: 10.0
+
+  # Map management parameters
+  rolling_window: true
+  always_send_full_costmap: false
+  width: 3.5
+  height: 3.5
+  resolution: 0.05
+
+  # parameters of each plugins
+  obstacle_layer:
+    observation_sources: laser_scan
+    laser_scan:
+      topic: /scan
+      sensor_frame: lidar_link
+      observation_persistence: 0.0  # default: 0.0
+      expected_update_rate: 0.0     # default: 0.0
+      data_type: LaserScan
+      clearing: true        # default: false
+      marking: true         # default: true
+      obstacle_range: 2.5   # default: 2.5
+      raytrace_range: 3.0   # default: 3.0
+      inf_is_valid: false   # default: false
+
+  inflation_layer:
+    inflation_radius: 0.5     # default: 0.55
+    cost_scaling_factor: 10.0 # default: 10.0
+```
+
+### 各項目についての解説
+
+いくつかのパラメータは`global_costmap`と同じですので，それについての説明は割愛します．
+
+**global_frame**  
+`local_costmap`ではオドメトリのtfフレームを指定します．
+
+**rolling_window**  
+`local_costmap`ではこのパラメータをtrueに設定します．
+
+**width**, **height**, **resolution**  
+これらのパラメータは，**rolling_window**で使用するウィンドウの幅，高さ，解像度を指定します．
+使用するセンサの仕様に合わせて設定してください．
+
+**obstacle_layer/observation_sources**  
+
+**obstacle_layer/\*/topic**  
+
+**obstacle_layer/\*/sensor_frame**  
