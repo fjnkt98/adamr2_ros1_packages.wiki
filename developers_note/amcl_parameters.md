@@ -148,15 +148,17 @@ Adaptive MCLでは，推定信念分布が信用できなくなったときに�
 
 #### レーザーモデルに関するパラメータ
 
-amclでは2つのレーザーモデルをサポートしています．`beam`モデルと`likelihood_field`モデルです．
+amclでは2つのレーザーモデルをサポートしています．「beamモデル」と「likelihood_fieldモデル」です．
 
 各モデルでは，レーザーの確率分布はいくつかの分布の重ね合わせで表現されます．各分布に重みを付け，混ぜ合わせることでレーザーの確率分布が表現されます．
 
-`beam`モデルでは**z_hit**，**z_short**，**z_max**，**z_rand**が使用されます．
+beamモデルでは**z_hit**，**z_short**，**z_max**，**z_rand**が使用されます．
 
-`likelihood_field`モデルでは**z_hit**と**z_rand**のみが使用されます．
+likelihood_fieldモデルでは**z_hit**と**z_rand**のみが使用されます．
 
 いずれの場合も，使用される各重みの和は1になります．
+
+---
 
 **laser_min_range [double:-1.0]**  
 ロボットに使用しているレーザーセンサの最小測定距離です．
@@ -170,3 +172,59 @@ amclでは2つのレーザーモデルをサポートしています．`beam`モ
 フィルタの更新に使用される，1スキャン当たりの等間隔ビームの数を指定します．
 
 **laser_z_hit [double:0.95]**
+beamモデルにおける，正規分布成分の重み係数です．
+
+**laser_z_short [double:0.1]**  
+beamモデルにおける，指数分布成分の重み係数です．
+
+**laser_z_max [double:0.05]**  
+beamモデルにおける，無限値観測に起因する一様分布の重み係数です．
+
+**laser_z_rand [double:0.05]**  
+beamモデルにおける，ランダム観測に起因する一様分布の重み係数です．
+
+**laser_sigma_hit [double: 0.2]**  
+beamモデルまたはlikelihood_fieldモデルにおける，正規分布成分の標準偏差です．
+
+**laser_lambda_short [double:0.1]**  
+beamモデルにおける，指数分布成分のパラメータです．
+
+**laser_likelihood_max_dist [double:2.0]**  
+likelihood_modelにおける，レーザーの終点と地図上の障害物との最大距離です．
+
+**laser_model_type [string:likelihood_field]**  
+amclで使用するレーザーの数式モデルを指定します．"beam"，"likelihood_field"，"likelihood_field_prob"の3つから指定できます．
+
+#### オドメトリモデルに関するパラメータ
+
+**odom_model_type [string:diff]**  
+ロボットの移動機構のモデルを指定します．"diff"，"omni"，"diff-corrected"，"omni-corrected"の4つの中から指定できます．
+"*-corrected"は，[issue](https://github.com/ros-planning/navigation/issues/20)で報告されていたバグを修正したものであり，互換性を保つために別モデルとして用意されたものです．
+こだわりが無ければ，"*-corrected"を使用すればよいと思います．
+
+**odom_alpha1 [double:0.2]**  
+オドメトリの回転成分が，オドメトリの回転成分にどれくらいの誤差を与えるかを指定します．
+
+**odom_alpha2 [double:0.2]**  
+オドメトリの直進成分が，オドメトリの回転成分にどれくらいの誤差を与えるかを指定します．
+
+**odom_alpha3 [double:0.2]**  
+オドメトリの直進成分が，オドメトリの直進成分にどれくらいの誤差を与えるかを指定します．
+
+**odom_alpha4 [double:0.2]**  
+オドメトリの回転成分が，オドメトリの直進成分にどれくらいの誤差を与えるかを指定します．
+
+**odom_alpha5 [double:0.2]**  
+ロボットの並進移動に関する誤差のパラメータです．ロボットの移動タイプが"omni"もしくは"omni-corrected"のときのみ使用されます．
+
+**odom_frame_id [string:odom]**  
+オドメトリ座標系のtfフレーム名を指定します．
+
+**base_frame_id [string:base_link]**  
+ロボットのベースフレームを指定します．
+
+**global_frame_id [string:map]**  
+グローバル座標系のフレーム名を指定します．たいていの場合，"map"が使われます．
+
+**tf_broadcast [bool:true]**  
+falseに指定すると，amclはグローバル座標系とオドメトリ座標系との間のtf変換を発行しなくなります．
