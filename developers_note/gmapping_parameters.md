@@ -23,7 +23,6 @@ GMappingではスキャンマッチングのアルゴリズムにICP(Iterative C
 `gmapping`で使われているパラメータの一覧を示します．
 記載の順番は[ROS wiki](http://wiki.ros.org/gmapping)で書かれている順番通りです．
 
-- inverted_laser
 - throttle_scans
 - base_frame
 - map_frame
