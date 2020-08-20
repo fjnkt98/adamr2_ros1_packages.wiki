@@ -1,0 +1,229 @@
+# ROSのローカルプランナのパラメータ解説
+
+move_baseから利用できるROSのローカルプランナのパラメータを解説する記事です．
+
+## 使用できるローカルプランナ
+
+move_baseから使用できる主要なローカルプランナは以下があります．
+
+- [base_local_planner/TrajectoryPlannerROS](http://wiki.ros.org/base_local_planner?distro=melodic)
+- [dwa_local_planner/DWAPlannerROS](http://wiki.ros.org/dwa_local_planner?distro=melodic)
+- [eband_local_planner/EBandPlannerROS](http://wiki.ros.org/eband_local_planner)
+- [teb_local_planner/TebLocalPlannerROS](http://wiki.ros.org/teb_local_planner)
+
+これらのプランナはpluginlibの機能を使って実装されており，move_baseの`base_local_planner`パラメータの設定によって動的に変更することができます．
+
+これらのプランナは，nav_coreパッケージに実装されている`BaseLocakPlanner`クラスインターフェースに沿って実装されています．
+
+ローカルプランナのパラメータは，使用するプランナ毎に設定する必要があります．
+
+## 各種パラメータの解説
+
+### base_local_planner/TrajectoryPlannerROS
+
+全てのパラメータは名前空間`TrajectoryPlannerROS`の下に置かれる必要があります．
+
+#### ロボット本体に関するパラメータ
+
+**acc_lim_x [double:2.5]**  
+X軸方向の加速度の最大値を指定します．
+
+**acc_lim_y [double:2.5]**  
+Y軸方向の加速度の最大値を指定します．
+
+**acc_lim_theta [double:3.2]**  
+角加速度の最大値を指定します．
+
+**max_vel_x [double:0.5]**  
+ロボットの前進速度の最大値を指定します．
+
+**min_vel_x [double:0.1]**  
+ロボットの前進速度の最小値を指定します．
+このパラメータは，ロボットに搭載しているモータが摩擦力に打ち勝って前進することのできる最小の速度を設定するのに使います．
+
+**max_vel_theta [double:1.0]**  
+ロボットが反時計回りに旋回するときの旋回速度の最大値を指定します．
+
+**min_vel_theta [double:-1.0]**  
+ロボットが時計回りに旋回するときの旋回速度の最大値を指定します．
+
+**min_in_place_vel_theta [double:0.4]**  
+ロボットが超信地旋回をするときの旋回速度の最小値を指定します．
+
+**escape_vel [double:-0.1]**  
+ロボットが後退するときの移動速度を指定します．
+このパラメータは必ず負の値に設定する必要があります．
+正の値を設定すると，ロボットが後退しようとしても前進してしまうことになります．
+
+**holonomic_robot [bool:true]**  
+ロボットがホロノミック系か否かを指定します．
+
+**y_vels [list:[-0.3, -0.1, 0.1, 0.3]]**  
+このパラメータは`holonomic_robot`パラメータがtrueの時のみ使用されます．
+ロボットに与えるY軸方向の速度指令の値を指定します．パラメータはリストとして与えられ，恐らく最大値と最小値の組だと思われます．
+
+#### ゴールとの許容値のパラメータ
+
+**yaw_goal_tolerance [double:0.05]**  
+ゴールに到達したときのヨー方向の許容誤差です．この値を小さくしすぎるとゴールに到達することができなくなることがあります．
+
+**xy_goal_tolerance [double:0.10]**  
+ゴールに到達したときのX軸方向及びY軸方向の許容誤差です．この値を小さくしすぎるとゴールに到達することができなくなることがあります．
+
+**latch_xy_goal_tolerance [bool:false]**  
+このパラメータがtrueに設定されていると，ロボットがゴールのxy位置に到達してヨー方向を合わせようとするとき，回転によってxy位置がゴール許容範囲外になったとしても，ロボットは単純に回転するようになります．
+
+#### パスシミュレーションのパラメータ
+
+**sim_time [double:1.0]**  
+ロボットの想定起動を何秒間シミュレートするかを秒単位で指定します．
+
+**sim_granularity [double:0.025]**  
+与えられた軌道に設定するウェイポイントの間隔をメートル単位で指定します．
+
+**angular_sim_granularity [double:0.025]**  
+与えられた軌道に設定するウェイポイント(角度)の間隔をラジアンで指定します．
+
+**vx_samples [integer:3]**  
+X軸方向の速度空間を探索する際に使われるサンプル数を指定します．
+
+**vtheta_samplesp [integer:20]**  
+ヨー方向の速度空間を探索する際に使われるサンプル数を指定します．
+
+**controller_frequency [double:20.0]**  
+このコントローラ(プランナ)が呼び出される周期をHzで指定します．
+このパラメータがプランナの名前空間に設定されていない場合，親の名前空間からパラメータを読み込もうとします．move_baseと一緒に使用する場合は，move_baseの`controller_frequency`パラメータを読み込もうとします．
+このとき，move_baseの`controller_frequency`パラメータのみを設定しておき，プランナの`controller_frequency`パラメータは設定しないままにしておくと安全です．
+
+#### 軌道スコアに関するパラメータ
+
+**meter_scoring [bool:false]**  
+`gdist_scale`パラメータと`pdist_scale`パラメータが，ゴール距離と軌道距離をメートルで表現するか又はセルで表現するかを指定します．
+デフォルトではfalseに設定されており，この場合セル単位で長さを表現します．
+
+**pdist_scale [double:0.6]**  
+プランナが，与えられた軌道にどれだけ近づけるかの重みづけ係数です．最大で5.0まで設定できます．
+
+**gdist_scale [double:0.8]**  
+プランナがローカルゴールにどれだけ到達しようとするかの重みづけ係数です．速度制御にも影響します．最大で5.0まで設定できます．
+
+**occdist_scale [double:0.01]**  
+プランナがどれだけ障害物を回避しようとするかの重みづけ係数です．
+
+**heading_lookahead [double:0.325]**  
+その場回転を行ういくつかの異なる起動を評価するときに，何メートル先を見ているのかを指定します．
+
+**heading_scoring [bool:false]**  
+ロボットの軌道に対する向きや軌道との距離に基づいてスコアをつけるかどうかを指定します．
+
+**heading_scoring_timestep [double:0.8]**  
+ヘディングスコアリングを使用したとき，シミュレートされた軌道にそってどこまで先を見ることができるかを秒単位で指定します．
+
+**dwa [bool:true]**  
+DWA(Dynamic Window Approach)を使用するか否かを指定します．
+falseの場合，代わりにTrajectory Rolloutが使用されます．
+
+**publish_cost_grid_pc [bool:false]**  
+プランニングに使用しているコストグリッドを配信するかどうかを指定します．
+コストグリッドはsensor_msgs/PointCloud2型メッセージとして配信されます．
+
+**global_frame_id [string:odom]**  
+コストグリッドを配信するときの基準フレームを設定します．ローカルコストマップの基準フレームと同じである必要があります．
+
+#### 振動抑制に関するパラメータ
+
+**oscillation_reset_dist [double:0.05]**  
+発振フラグがリセットされるまでに，ロボットがどのくらいの距離を移動しなければならないのかをメートル単位で指定します．
+
+ロボットが右旋回と左旋回を何回か繰り返したとき，ロボットは振動していると判断され，復帰動作に移行する場合があります．
+このとき，このパラメータで指定した長さだけロボットが進むと，振動のカウントがリセットされ，不要な復帰動作を行わずに済むようになります．
+
+#### 広域計画に関するパラメータ
+
+**prune_plan [bool:true]**  
+ロボットが軌道に沿って移動する際に，既に移動した軌道を切り取るかどうかを指定します．
+trueに設定すると，ロボットの後方1メートルより後ろの軌道を消去します．
+
+### dwa_local_planner/DWAPlannerROS
+
+全てのパラメータは名前空間`DWAPlannerROS`の下に置かれる必要があります．
+
+#### ロボット速度系のパラメータ
+
+**acc_lim_x [double:2.5]**  
+X軸方向の加速度の最大値を指定します．
+
+**acc_lim_y [double:2.5]**  
+Y軸方向の加速度の最大値を指定します．
+
+**acc_lim_th [double:3.2]**  
+角加速度の最大値を指定します．
+
+**max_vel_trans [double:0.55]**  
+ロボットの最大並進速度の絶対値を指定します．
+
+**min_vel_trans [double:0.1]**  
+ロボットの最小並進速度の絶対値を指定します．
+
+**max_vel_x [double:0.55]**  
+ロボットのX軸方向の速度の最大値を指定します．
+
+**min_vel_x [double:0.0]**  
+ロボットのX軸方向の最小値を指定します．このパラメータは負の値である必要があり，後退動作に使用されます．
+
+**max_vel_y [double:0.1]**  
+ロボットのY軸方向の速度の最大値を指定します．ホロノミック系のロボットでのみ使われます．
+
+**min_vel_y [double:-0.1]**  
+ロボットのY軸方向の速度の最小値を指定します．ホロノミック系のロボットでのみ使われます．
+
+**max_rot_vel [double:1.0]**  
+ロボットが旋回動作を行うときの角速度の最大値を絶対値で指定します．
+時計回り・反時計回りの両方で使われます．
+
+**min_rot_vel [double:0.4]**  
+ロボットが旋回動作を行うときの角速度の最小値を絶対値で指定します．
+時計回り・反時計回りの両方で使われます．
+
+#### ゴール到達に関するパラメータ
+
+**yaw_goal_tolerance [double:0.05]**  
+目標角度と現在角度の差が`yaw_goal_tolerance`以下になった時，目標地点に到達したと判定します．
+
+**xy_goal_tolerance [double:0.1]**  
+目標地点と現在地点との距離がxy_goal_tolerance以下となった時，目標地点に到達したと判定します．
+
+**latch_xy_goal_tolerance [bool:false]**  
+このパラメータがtrueに設定されていると，ロボットがゴールのxy位置に到達してヨー方向を合わせようとするとき，回転によってxy位置がゴール許容範囲外になったとしても，ロボットは単純に回転するようになります．
+
+#### ロボットの移動シミュレーションのパラメータ
+
+**sim_time [double:1.7]**  
+ロボットの想定起動を何秒間シミュレートするかを秒単位で指定します．
+
+**sim_granularity [double:0.025]**  
+与えられた軌道に設定するウェイポイントの間隔をメートル単位で指定します．
+
+**vx_samples [integer:3]**  
+シミュレートする軌道(X軸方向)の本数を指定します．
+
+**vy_samples [integer:10]**  
+シミュレートする軌道(Y軸方向)の本数を指定します．
+
+**vth_samples [integer:20]**  
+シミュレートする軌道(ヨー方向)の本数を指定します．
+
+**controller_frequency [double:20.0]**  
+このコントローラ(プランナ)が呼び出される周期をHzで指定します．
+このパラメータがプランナの名前空間に設定されていない場合，親の名前空間からパラメータを読み込もうとします．move_baseと一緒に使用する場合は，move_baseの`controller_frequency`パラメータを読み込もうとします．
+このとき，move_baseの`controller_frequency`パラメータのみを設定しておき，プランナの`controller_frequency`パラメータは設定しないままにしておくと安全です．
+
+#### 経路生成のコストパラメータ
+
+## 参考サイト
+
+- [ROS Wiki/base_local_planner](http://wiki.ros.org/base_local_planner#Parameters)
+- [ROS Wiki/dwa_local_planner](http://wiki.ros.org/dwa_local_planner?distro=melodic#Parameters)
+- [ROS navigation memo](https://qiita.com/idev_jp/items/579933851d3cf1dfc404)
+- [ROS Navigation Stack に関するもろもろ](https://qiita.com/ledmonster/items/8fbc9f7ea060a75e9018)
+- [ROS move baseでdwa local plannerを使ってみる](https://sy-base.com/myrobotics/ros/ros-dwa-local-planner/)
