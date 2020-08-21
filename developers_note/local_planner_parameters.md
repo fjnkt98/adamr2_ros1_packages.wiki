@@ -112,7 +112,7 @@ Y軸方向の加速度の最大値を指定します．
 **vx_samples [integer:3]**  
 X軸方向の速度空間を探索する際に使われるサンプル数を指定します．
 
-**vtheta_samplesp [integer:20]**  
+**vtheta_samples [integer:20]**  
 ヨー方向の速度空間を探索する際に使われるサンプル数を指定します．
 
 **controller_frequency [double:20.0]**  
