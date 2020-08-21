@@ -14,6 +14,7 @@ move_baseから利用できるROSのローカルプランナのパラメータ�
     - [パスシミュレーションのパラメータ](#パスシミュレーションのパラメータ)
     - [軌道スコアに関するパラメータ](#軌道スコアに関するパラメータ)
     - [振動抑制に関するパラメータ](#振動抑制に関するパラメータ)
+    - [退避行動に関するパラメータ](#退避行動に関するパラメータ)
     - [広域計画に関するパラメータ](#広域計画に関するパラメータ)
   - [dwa_local_planner/DWAPlannerROS](#dwa_local_plannerdwaplannerros)
     - [ロボット速度系のパラメータ](#ロボット速度系のパラメータ)
@@ -45,6 +46,8 @@ move_baseから使用できる主要なローカルプランナは以下があ�
 
 全てのパラメータは名前空間`TrajectoryPlannerROS`の下に置かれる必要があります．
 
+パラメータの説明は[ROS Wiki](http://wiki.ros.org/base_local_planner?distro=melodic#Parameters)および[ソースコード中](https://github.com/ros-planning/navigation/blob/melodic-devel/base_local_planner/include/base_local_planner/trajectory_planner.h#L70)に書かれています．ROS Wikiの情報は一部古いものや欠けているものがあるようです．
+
 #### ロボット本体に関するパラメータ
 
 **acc_lim_x [double:2.5]**  
@@ -70,7 +73,7 @@ Y軸方向の加速度の最大値を指定します．
 ロボットが時計回りに旋回するときの旋回速度の最大値を指定します．
 
 **min_in_place_vel_theta [double:0.4]**  
-ロボットが超信地旋回をするときの旋回速度の最小値を指定します．
+ロボットが超信地旋回をするときの旋回速度の最小値を絶対値で指定します．
 
 **escape_vel [double:-0.1]**  
 ロボットが後退するときの移動速度を指定します．
@@ -117,17 +120,25 @@ X軸方向の速度空間を探索する際に使われるサンプル数を指�
 このパラメータがプランナの名前空間に設定されていない場合，親の名前空間からパラメータを読み込もうとします．move_baseと一緒に使用する場合は，move_baseの`controller_frequency`パラメータを読み込もうとします．
 このとき，move_baseの`controller_frequency`パラメータのみを設定しておき，プランナの`controller_frequency`パラメータは設定しないままにしておくと安全です．
 
+**simple_attractor [bool:false]**  
+このパラメータをtrueに設定すると，目的地に向かって真っ直ぐ進む単純な経路が生成されるようになります．基本的に使用しません．
+
 #### 軌道スコアに関するパラメータ
 
 **meter_scoring [bool:false]**  
 `gdist_scale`パラメータと`pdist_scale`パラメータが，ゴール距離と軌道距離をメートルで表現するか又はセルで表現するかを指定します．
 デフォルトではfalseに設定されており，この場合セル単位で長さを表現します．
+falseに設定していると，コストマップのセルの分解能が変化したときにロバスト性を失うことになります．
 
-**pdist_scale [double:0.6]**  
+~~pdist_scale [double:0.6]~~  
+**path_distance_bias [double:0.6]**  
 プランナが，与えられた軌道にどれだけ近づけるかの重みづけ係数です．最大で5.0まで設定できます．
+ROS Wikiには`pdist_scale`という名前で書かれていますが，ソースコード中では`path_distance_bias`という名前で使われています．
 
-**gdist_scale [double:0.8]**  
+~~gdist_scale [double:0.8]~~  
+**goal_distance_bias [double:0.8]**  
 プランナがローカルゴールにどれだけ到達しようとするかの重みづけ係数です．速度制御にも影響します．最大で5.0まで設定できます．
+ROS Wikiには`gdist_scale`という名前で書かれていますが，ソースコード中では`goal_distance_bias`という名前で使われています．
 
 **occdist_scale [double:0.01]**  
 プランナがどれだけ障害物を回避しようとするかの重みづけ係数です．
@@ -159,6 +170,14 @@ falseの場合，代わりにTrajectory Rolloutが使用されます．
 
 ロボットが右旋回と左旋回を何回か繰り返したとき，ロボットは振動していると判断され，復帰動作に移行する場合があります．
 このとき，このパラメータで指定した長さだけロボットが進むと，振動のカウントがリセットされ，不要な復帰動作を行わずに済むようになります．
+
+#### 退避行動に関するパラメータ
+
+**escape_reset_dist [double: 0.1]**  
+ロボットが退避モードを抜けるまでに移動しなければならない距離を指定します．
+
+**escape_reset_theta [double: 1.57]**  
+ロボットが退避モードを抜けるまでに回転しなければならない角度を指定します．
 
 #### 広域計画に関するパラメータ
 
