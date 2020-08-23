@@ -1,7 +1,7 @@
 <!-- omit in toc -->
-# ROSのローカルプランナのパラメータ解説
+# dwa_local_plannerのパラメータ解説
 
-move_baseから利用できるROSのローカルプランナのパラメータを解説する記事です．
+move_baseから利用できるROSのローカルプランナの1つであるdwa_local_plannerのパラメータを解説します．
 
 <!-- omit in toc -->
 ## 目次
