@@ -31,7 +31,7 @@ move_baseから使用できる主要なローカルプランナは以下があ�
 これらのプランナは，nav_coreパッケージに実装されている`BaseLocalPlanner`クラスインターフェースに沿って実装されています．
 ローカルプランナのパラメータは，使用するプランナ毎に設定する必要があります．
 
-ここでは，デフォルトのローカルプランナであるbase_local_plannerで使われるパラメータについて解説します．
+ここでは，デフォルトのローカルプランナであるbase_local_planner/TrajectoryPlannerROSで使われるパラメータについて解説します．
 
 ## 各種パラメータの解説
 
@@ -57,11 +57,16 @@ Y軸方向の加速度の最大値を指定します．
 ロボットの前進速度の最小値を指定します．
 このパラメータは，ロボットに搭載しているモータが摩擦力に打ち勝って前進することのできる最小の速度を設定するのに使います．
 
-**max_vel_theta [double:1.0]**  
-ロボットが反時計回りに旋回するときの旋回速度の最大値を指定します．
+~~max_vel_theta [double:1.0]~~  
+~~ロボットが反時計回りに旋回するときの旋回速度の最大値を指定します．~~
 
-**min_vel_theta [double:-1.0]**  
-ロボットが時計回りに旋回するときの旋回速度の最大値を指定します．
+~~min_vel_theta [double:-1.0]~~  
+~~ロボットが時計回りに旋回するときの旋回速度の最大値を指定します．~~
+
+**max_rotational_vel [double: 1.0]**  
+ロボットが旋回するときの最大角速度の絶対値を指定します．
+
+絶対値としてパラメータを受け取り，この値をもとに[ソースコード中](https://github.com/ros-planning/navigation/blob/b496f6891bfa8c6f471773bacb9b327e41bd36bb/base_local_planner/src/trajectory_planner_ros.cpp#L215)で`max_vel_th_`と`min_vel_th_`を初期化しています．
 
 **min_in_place_vel_theta [double:0.4]**  
 ロボットが超信地旋回をするときの旋回速度の最小値を絶対値で指定します．
@@ -119,19 +124,21 @@ X軸方向の速度空間を探索する際に使われるサンプル数を指�
 一般的に，`vtheta_samples`の値は`vx_samples`の値よりも大きくする必要があります．また，`vtheta_samples`の値を大きく取らないと経路探索が不十分になり，経路計画のパフォーマンスが下がる可能性があります．
 
 **controller_frequency [double:20.0]**  
-このコントローラ(プランナ)が呼び出される周期をHzで指定します．
-このパラメータがプランナの名前空間に設定されていない場合，親の名前空間からパラメータを読み込もうとします．move_baseと一緒に使用する場合は，move_baseの`controller_frequency`パラメータを読み込もうとします．
+プランナの制御周期をHzで指定します．  
+このパラメータがプランナの名前空間に設定されていない場合(`/move_base/TrajectoryPlannerROS/controller_frequency`が設定されていない場合)，親の名前空間からパラメータを読み込もうとします．move_baseと一緒に使用する場合は，`/move_base/controller_frequency`パラメータを読み込もうとします．
 このとき，move_baseの`controller_frequency`パラメータのみを設定しておき，プランナの`controller_frequency`パラメータは設定しないままにしておくと安全です．
 
-**simple_attractor [bool:false]**  
-このパラメータをtrueに設定すると，目的地に向かって真っ直ぐ進む単純な経路が生成されるようになります．基本的に使用しません．
+Navigation Stackを使うとき，ロボットへの速度指令(`cmd_vel`)はmove_baseが配信します．速度指令の配信周期は`/move_base/controller_frequency`で設定したものになります．  
+特別な理由が無い場合は，move_base側で`controller_frequency`を設定しておき，プランナ側ではパラメータを設定しないままにしておくのが分かりやすいと思います．
 
 ### 軌道スコアに関するパラメータ
 
 **meter_scoring [bool:false]**  
 `gdist_scale`パラメータと`pdist_scale`パラメータが，ゴール距離と軌道距離をメートルで表現するか又はセルで表現するかを指定します．
-デフォルトではfalseに設定されており，この場合セル単位で長さを表現します．
+デフォルトではfalseに設定されており，この場合セルの個数で距離を表現します．
 falseに設定していると，コストマップのセルの分解能が変化したときにロバスト性を失うことになります．
+
+このパラメータをtrueに設定すると，[プログラムの中では](https://github.com/ros-planning/navigation/blob/b496f6891bfa8c6f471773bacb9b327e41bd36bb/base_local_planner/src/trajectory_planner_ros.cpp#L196)後述する`path_distance_bias`と`goal_distance_bias`に地図の分解能(＝セル1個当たりの長さ)を乗算します．つまり，`meter_scoring`のパラメータの真偽を変更しても，この2つの係数を調整しなおす必要は無いということです．
 
 ~~pdist_scale [double:0.6]~~  
 **path_distance_bias [double:0.6]**  
