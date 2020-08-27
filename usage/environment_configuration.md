@@ -90,24 +90,12 @@ git clone https://github.com/fjnkt98/adamr2_ros1_packages.git
 依存パッケージのインストールには`rosdep`コマンドが便利です．`rosdep`コマンドを使うことで，それぞれのパッケージが依存しているパッケージを一括でインストールすることができます．
 
 `rosdep`を使って依存パッケージをインストールするには，以下のコマンドを実行します．
-このコマンドは`adamr2_bringup`パッケージの依存関係を解決する例です．
 
 ```bash
-rosdep install -i --from-path ~/catkin_ws/src/adamr2_ros1_packages/adamr2_bringup
+rosdep install -i --from-path ~/catkin_ws/src/adamr2_ros1_packages/
 ```
 
-`rosdep`が依存関係を解決し，不足しているものを`apt-get`コマンドを使用して自動的にインストールしてくれます．
-
-この作業を`adamr2_ros1_packages`以下の全てのパッケージに対して行えば，必要なパッケージを全てインストールすることができます．
-
-```bash
-rosdep install -i --from-path ~/catkin_ws/src/adamr2_ros1_packages/adamr2_control
-rosdep install -i --from-path ~/catkin_ws/src/adamr2_ros1_packages/adamr2_description
-rosdep install -i --from-path ~/catkin_ws/src/adamr2_ros1_packages/adamr2_driver
-rosdep install -i --from-path ~/catkin_ws/src/adamr2_ros1_packages/adamr2_gazebo
-rosdep install -i --from-path ~/catkin_ws/src/adamr2_ros1_packages/adamr2_navigation
-rosdep install -i --from-path ~/catkin_ws/src/adamr2_ros1_packages/adamr2_slam
-```
+このコマンドを実行することで，`adamr2_ros1_packages`以下にある全てのパッケージに対して，`rosdep`が依存関係を解決し，不足しているものを`apt-get`コマンドを使用して自動的にインストールしてくれます．
 
 尚，この作業を行うことで，YP-Spurのバイナリも一緒にインストールされます．[YP-SpurのGitHubリポジトリ](https://github.com/openspur/yp-spur)に記載されているインストールコマンドを実行する必要はありません．
 
