@@ -7,3 +7,5 @@
   - [[adamr2_gazebo]]
   - [[adamr2_navigation]]
   - [[adamr2_slam]]
+- ADAMR2の使い方
+  - [ADAMR2の開発環境の構築|environment_configuration]
