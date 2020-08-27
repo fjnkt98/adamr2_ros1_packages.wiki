@@ -70,29 +70,9 @@ cd ~/catkin_ws
 catkin init
 ```
 
-## YP-Spurのインストール
+## `adamr2_ros1_packages`のクローン
 
-ADAMR2ではモータの制御にYP-Spurを使用してるので，これをインストールする必要があります．
-
-[YP-SpurのGitHubリポジトリ](https://github.com/openspur/yp-spur)に記載されている通りにインストールコマンドを実行します．リポジトリをクローンしてビルドするだけです．
-
-README.mdには何故か記載されていませんが，`sudo ldconfig`コマンドを最後に実行しないと`ypspur-coordinator`コマンドが使えません．必ず実行しておくようにしましょう．
-
-```bash
-cd ~/
-git clone https://github.com/openspur/yp-spur.git
-cd yp-spur
-mkdir build
-cd build
-cmake ..
-make
-sudo make install
-sudo ldconfig
-```
-
-## `adamr2_ros1_packages`のクローン＆ビルド
-
-GitHubからこのリポジトリをワークスペースにクローンし，ビルドします．
+GitHubからこのリポジトリをワークスペースにクローンします．
 
 ワークスペースに移動し，リポジトリをクローンします．
 
@@ -101,7 +81,41 @@ cd ~/catkin_ws/src
 git clone https://github.com/fjnkt98/adamr2_ros1_packages.git
 ```
 
-ビルドします．ビルドに必要な依存ライブラリはYP-Spurのみだったはずなので，ビルドできるはずです．
+この時点ではまだビルド時依存パッケージであるYP-Spurがインストールされていないので，パッケージのビルドはできません．
+
+## 依存パッケージのインストール
+
+`adamr2_ros1_pakcages`以下のパッケージをビルドするため，またADAMR2の起動に必要なパッケージをインストールするために，これらのパッケージが依存しているパッケージをインストールします．
+
+依存パッケージのインストールには`rosdep`コマンドが便利です．`rosdep`コマンドを使うことで，それぞれのパッケージが依存しているパッケージを一括でインストールすることができます．
+
+`rosdep`を使って依存パッケージをインストールするには，以下のコマンドを実行します．
+このコマンドは`adamr2_bringup`パッケージの依存関係を解決する例です．
+
+```bash
+rosdep install -i --from-path ~/catkin_ws/src/adamr2_ros1_packages/adamr2_bringup
+```
+
+`rosdep`が依存関係を解決し，不足しているものを`apt-get`コマンドを使用して自動的にインストールしてくれます．
+
+この作業を`adamr2_ros1_packages`以下の全てのパッケージに対して行えば，必要なパッケージを全てインストールすることができます．
+
+```bash
+rosdep install -i --from-path ~/catkin_ws/src/adamr2_ros1_packages/adamr2_control
+rosdep install -i --from-path ~/catkin_ws/src/adamr2_ros1_packages/adamr2_description
+rosdep install -i --from-path ~/catkin_ws/src/adamr2_ros1_packages/adamr2_driver
+rosdep install -i --from-path ~/catkin_ws/src/adamr2_ros1_packages/adamr2_gazebo
+rosdep install -i --from-path ~/catkin_ws/src/adamr2_ros1_packages/adamr2_navigation
+rosdep install -i --from-path ~/catkin_ws/src/adamr2_ros1_packages/adamr2_slam
+```
+
+尚，この作業を行うことで，YP-Spurのバイナリも一緒にインストールされます．[YP-SpurのGitHubリポジトリ](https://github.com/openspur/yp-spur)に記載されているインストールコマンドを実行する必要はありません．
+
+また，YP-Spur用のROSラッパーとして`ypspur-ros`パッケージも提供されていますが，ADAMR2では使用しません．
+
+## パッケージのビルド
+
+依存関係を全て解決したので，パッケージをビルドできるようになりました．以下のコマンドを使ってビルドを実行します．
 
 ```bash
 cd ~/catkin_ws
@@ -119,7 +133,3 @@ source ~/catkin_ws/devel/setup.bash
 ```bash
 echo "source ~/catkin_ws/devel/setup.bash" >> ~/.bashrc
 ```
-
-## その他依存パッケージのインストール
-
-ADAMR2を実際に起動するには，いくつかのROSパッケージが不足している場合があります．不足しているパッケージは追加でインストールする必要があります．
