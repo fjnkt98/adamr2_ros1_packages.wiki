@@ -8,4 +8,4 @@
   - [[adamr2_navigation]]
   - [[adamr2_slam]]
 - ADAMR2の使い方
-  - [ADAMR2の開発環境の構築](https://github.com/fjnkt98/adamr2_ros1_packages/wiki/usage/environment_configuration)
+  - [ADAMR2の開発環境の構築](https://github.com/fjnkt98/adamr2_ros1_packages/wiki/environment_configuration)
