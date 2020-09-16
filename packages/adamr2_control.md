@@ -14,11 +14,16 @@
 
 ## YP-Spur起動用シェルスクリプトについて
 
+`scripts/`ディレクトリには，`ypspur-coordinator`を起動するためのシェルスクリプト`ypspur_launcher.sh`が置かれています．
+
 ADAMR2はモータの制御に[YP-Spur](https://www.roboken.iit.tsukuba.ac.jp/platform/wiki/yp-spur/index)を使用しています．
 
 実際のシステムでは，モータドライバとの通信プログラムである`ypspur-coordinater`を起動し，ROSノード(`adamr2_driver_node`)と通信することでROSからモータを制御しています．
 
-このシェルスクリプトは`ypspur-coordinator`を起動するためのシェルスクリプトです．スクリプトはlaunchファイルから呼び出されます．
+このシェルスクリプトを実行することによって，`ypspur-coordinator`が起動します．
+シェルスクリプトの引数として，YP-Spurのパラメータファイルパスとモータードライバのデバイスパスを取ります．
+
+スクリプトはlaunchファイルから呼び出され，適切な引数を与えられて実行されます．
 
 ## パラメータファイルについて
 
