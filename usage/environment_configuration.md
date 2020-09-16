@@ -121,3 +121,36 @@ source ~/catkin_ws/devel/setup.bash
 ```bash
 echo "source ~/catkin_ws/devel/setup.bash" >> ~/.bashrc
 ```
+
+## 環境の初期設定
+
+実際にロボットの実機を動かすときは，いくつかの環境設定を行います．
+
+## 環境設定
+
+環境設定は，リポジトリ内のシェルスクリプトを実行することで行うことができます．
+`adamr2_ros1_packages/utility`ディレクトリ内にある`setup_environment.sh`を実行します．
+
+```bash
+cd ~/catkin_ws/src/adamr2_ros1_packages/utility
+bash setup_environment.sh
+```
+
+このシェルスクリプトが何をしているかというと，以下の処理を実行しています．
+
+- 実際のロボットを動かすために必要なアプリケーション`ypspur-coordinator`を実行するスクリプトに対して，実行権限を付与します
+- 走行実験で取得したbagファイルや地図ファイルを保存しておくためのディレクトリをホームディレクトリに生成します
+
+手動で行うのが面倒な作業を一括で行ってくれます．
+
+## USBデバイス名の固定
+
+また，USBデバイスのデバイスパスを固定するために，udev rulesを適用します．
+
+T-Frogモータードライバ及びRPLiDARをPCに接続した状態で，`adamr2_ros1_packages/utility/udev`ディレクトリ内にある`set_udev_rules.sh`を実行します．
+
+内部で`sudo`コマンドを実行しているため，このシェルスクリプトを実行する際にはパスワードを要求されることがあります．
+
+このシェルスクリプトを実行することによって，T-FrogモータードライバとRPLiDARのデバイスパスが，それぞれ`/dev/tfrog-driver`と`/dev/rplidar`に固定されます．
+
+実際は固定されるわけではなく，`/dev/tfrog-driver`と`/dev/rplidar`というシンボリックリンクを作成し，デバイスパスの実体と繋いでいるだけです．
