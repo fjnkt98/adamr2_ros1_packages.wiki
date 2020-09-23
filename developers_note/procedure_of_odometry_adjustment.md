@@ -5,6 +5,8 @@
 
 ## 差動二輪ロボットの運動学
 
+TODO：差動二輪ロボットの運動学について記述する
+
 ## 調整すべきパラメータ
 
 ROSの`diff_drive_controller`を使用したロボットのオドメトリ調整において，調整すべきパラメータは以下の2つです．
@@ -67,3 +69,7 @@ rosrun rqt_reconfigure rqt_reconfigure
 4. Dynamic Reconfigureを利用して，車輪間距離の係数を調整します．
 
 この手順により，正しい車輪間距離を設定することができます．
+
+## 参考にしたサイト
+
+- [TukamotoRyuzo/rostest/パラメータを調整する](https://github.com/TukamotoRyuzo/rostest/wiki/%E3%83%91%E3%83%A9%E3%83%A1%E3%83%BC%E3%82%BF%E3%82%92%E8%AA%BF%E6%95%B4%E3%81%99%E3%82%8B)
