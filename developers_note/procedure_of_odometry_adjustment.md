@@ -32,7 +32,7 @@ rosrun rqt_reconfigure rqt_reconfigure
 
 このコマンドによって以下の図のようなGUIアプリケーションが起動します．
 
-![dynamic_reconfigure](images/dynamic_reconfigure.png)
+![dynamic_reconfigure.png](https://github.com/fjnkt98/adamr2_ros1_packages/wiki/images/dynamic_reconfigure.png)
 
 `left_wheel_radius_multiplier`，`right_wheel_radius_multiplier`，`wheel_separation_multiplier`の3つを調整することで，オドメトリのパラメータチューニングを行います．
 
